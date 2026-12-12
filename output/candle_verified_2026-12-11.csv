@@ -1,0 +1,17 @@
+﻿ticker,pass,n_signals,trend,recent_signals,last_candle
+ADRX,True,1,불명,작은몸통양꼬리양봉@D-3,-
+YARW,True,1,하락,위꼬리양봉@D-4,-
+KRMD,True,1,하락,작은몸통양꼬리양봉@D-2,-
+NGEN,True,1,상승,작은몸통양꼬리양봉@D-4,-
+OKUR,True,1,하락,양봉스프링@D-2,-
+STXS,True,1,하락,위꼬리양봉@D-2,-
+AMTX,True,1,하락,작은몸통양꼬리양봉@D-1,-
+OBX,False,0,불명,-,-
+VOGX,False,0,불명,-,-
+CVGI,False,0,하락,-,-
+SDA,False,0,하락,-,-
+BDTX,False,0,하락,-,음봉스프링
+NERV,False,0,하락,-,-
+ORGO,False,0,하락,-,음봉스프링
+VENU,False,0,하락,-,음봉스프링
+VATE,False,0,하락,-,-
