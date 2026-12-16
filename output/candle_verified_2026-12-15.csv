@@ -1,0 +1,6 @@
+﻿ticker,pass,n_signals,trend,recent_signals,last_candle
+WBUY,True,2,하락,"양봉스프링@D-1, 작은몸통양꼬리양봉@D-0",작은몸통양꼬리양봉
+SCNX,True,1,하락,양봉스프링@D-3,도지
+CGTL,True,1,하락,작은몸통양꼬리양봉@D-0,작은몸통양꼬리양봉
+ADAG,True,1,하락,꼬리군@D-1,-
+ORCZ,False,0,불명,-,-
