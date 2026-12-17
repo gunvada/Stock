@@ -1,0 +1,6 @@
+﻿ticker,pass,n_signals,trend,recent_signals,last_candle
+NWGL,True,3,하락,"작은몸통양꼬리양봉@D-2, 양봉팽이군@D-2, 꼬리군@D-1",-
+GANX,True,1,하락,꼬리군@D-1,도지
+LIDR,False,0,하락,-,-
+HCAI,False,0,하락,-,-
+AMIX,False,0,하락,-,-
