@@ -1,0 +1,5 @@
+﻿ticker,pass,n_signals,trend,recent_signals,last_candle
+NBTX,True,4,하락,"위꼬리양봉@D-3, 작은몸통양꼬리양봉@D-1, 상승펀치@D-2, 꼬리군@D-1",-
+DTST,True,4,하락,"양봉스프링@D-3, 작은몸통양꼬리양봉@D-1, 양봉팽이군@D-1, 꼬리군@D-1",-
+TKLF,False,0,횡보,-,-
+HOLO,False,0,하락,-,-
