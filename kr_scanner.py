@@ -74,6 +74,11 @@ def build_universe(cfg):
     lst = lst[lst["Market"].isin(s["markets"])].copy()
     # 보통주 위주(우선주/기타클래스는 코드 끝자리가 0이 아닌 경우가 많음)
     lst = lst[lst["Code"].str.endswith("0")]
+    # FDR 리스팅은 pandas 버전에 따라 숫자 컬럼을 문자열(StringDtype)로 돌려줄 수 있다.
+    # 그대로 int 와 비교하면 TypeError('>=' str vs int) → 반드시 숫자로 강제.
+    for col in ("Close", "Volume"):
+        lst[col] = pd.to_numeric(lst[col], errors="coerce")
+    lst = lst.dropna(subset=["Close", "Volume"])
     # 당일 스냅샷 기준 1차 노이즈 컷 (가격대 + 최소 거래량)
     lst = lst[(lst["Close"] >= s["price_min"]) & (lst["Close"] <= s["price_max"])]
     lst = lst[lst["Volume"] >= s["min_latest_volume"]]

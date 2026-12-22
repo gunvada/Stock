@@ -68,6 +68,13 @@ def main():
     sp, vp = latest("kr_surge_*.csv"), latest("kr_candle_verified_*.csv")
     if not sp or not vp:
         sys.exit("[오류] kr_surge_*.csv / kr_candle_verified_*.csv 필요. 먼저 스캔·검증 실행.")
+    # 기준일 가드 (kr_score 와 동일): 오늘 스캔 실패 시 옛 데이터를 오늘 픽처럼 내지 않도록 경고.
+    import datetime as _dt
+    _m = re.search(r"_(\d{4}-\d{2}-\d{2})\.csv$", os.path.basename(sp))
+    _stamp = _m.group(1) if _m else "?"
+    if _stamp != _dt.date.today().isoformat():
+        print(f"⚠⚠ 입력 데이터 기준일 {_stamp} ≠ 오늘 {_dt.date.today()} — "
+              f"오늘 스캔이 실패/미실행이면 아래 픽은 옛 데이터입니다.")
     s = pd.read_csv(sp, dtype={"code": str})
     v = pd.read_csv(vp)
     s["code"] = s["code"].str.zfill(6)
