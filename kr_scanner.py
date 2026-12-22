@@ -78,12 +78,19 @@ def build_universe(cfg):
     # 그대로 int 와 비교하면 TypeError('>=' str vs int) → 반드시 숫자로 강제.
     for col in ("Close", "Volume"):
         lst[col] = pd.to_numeric(lst[col], errors="coerce")
-    lst = lst.dropna(subset=["Close", "Volume"])
-    # 당일 스냅샷 기준 1차 노이즈 컷 (가격대 + 최소 거래량)
-    lst = lst[(lst["Close"] >= s["price_min"]) & (lst["Close"] <= s["price_max"])]
-    lst = lst[lst["Volume"] >= s["min_latest_volume"]]
-    # yfinance 부하 제한: 당일 거래량 상위 N개만 (유동성 있는 종목 우선)
-    lst = lst.sort_values("Volume", ascending=False).head(s["prefilter_top_by_volume"])
+    if lst["Close"].notna().sum() > 0:
+        # 정상 경로: 당일 스냅샷으로 1차 노이즈 컷 (가격대 + 최소 거래량) → 상위 N 캡
+        lst = lst.dropna(subset=["Close", "Volume"])
+        lst = lst[(lst["Close"] >= s["price_min"]) & (lst["Close"] <= s["price_max"])]
+        lst = lst[lst["Volume"] >= s["min_latest_volume"]]
+        # yfinance 부하 제한: 당일 거래량 상위 N개만 (유동성 있는 종목 우선)
+        lst = lst.sort_values("Volume", ascending=False).head(s["prefilter_top_by_volume"])
+    else:
+        # 폴백: KRX 스냅샷이 전 종목 '-'(호가 없음)로 오는 날이 있다(2026-12-22 관측).
+        # 프리필터를 건너뛰고 보통주 전체를 넘긴다 — 가격대/거래량/거래대금 필터는
+        # compute_surge 가 과거 데이터의 최신봉으로 다시 적용하므로 결과 기준은 동일.
+        # 대신 yfinance 호출이 ~700 → ~2,400 으로 늘어 시간이 더 걸린다.
+        print("      ⚠ KRX 스냅샷에 호가 없음(Close 전부 '-') → 프리필터 생략, 보통주 전체로 진행")
 
     suf = MARKET_SUFFIX
     lst["ysym"] = [c + suf[m] for c, m in zip(lst["Code"], lst["Market"])]
