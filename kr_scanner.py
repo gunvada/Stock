@@ -175,10 +175,26 @@ def compute_surge(uni, data, cfg):
 # --------------------------------------------------------------------------- #
 # 메인
 # --------------------------------------------------------------------------- #
+def _warn_if_market_open():
+    """장중(평일 09:00~15:30 KST)에 돌리면 당일 봉이 미완성이라 폭증배·캔들신호·손절선이
+    마감 때 달라진다 (2026-12-22 11:21 실행: 당일신호 N→Y, 손절 2,356→2,499 로 뒤집힘).
+    차단은 하지 않고 경고만 — 장중 스캔이 의도일 수도 있다."""
+    import datetime as _dt
+    try:
+        from zoneinfo import ZoneInfo
+        now = _dt.datetime.now(ZoneInfo("Asia/Seoul"))
+    except Exception:
+        return
+    if now.weekday() < 5 and (9, 0) <= (now.hour, now.minute) < (15, 30):
+        print(f"⚠⚠ 장중 실행 (KST {now:%H:%M}) — 당일 봉 미완성. 폭증배/캔들신호/손절선은 "
+              f"15:30 마감 후 재실행 값과 다를 수 있습니다. 픽 확정은 마감 후 권장.")
+
+
 def main():
     cfg = load_config()
     s = cfg["kr_scan"]
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    _warn_if_market_open()
 
     uni = build_universe(cfg)
     if uni.empty:

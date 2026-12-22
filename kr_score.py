@@ -124,6 +124,15 @@ def main():
     if _stamp != _dt.date.today().isoformat():
         print(f"⚠⚠ 입력 데이터 기준일 {_stamp} ≠ 오늘 {_dt.date.today()} — "
               f"오늘 스캔이 실패/미실행이면 아래 결과는 옛 데이터의 재채점입니다.")
+    # 장중 가드: 점수·손절은 '오늘 봉' 기준인데 장중엔 그 봉이 미완성이다. 경고만.
+    try:
+        from zoneinfo import ZoneInfo
+        _now = _dt.datetime.now(ZoneInfo("Asia/Seoul"))
+        if _now.weekday() < 5 and (9, 0) <= (_now.hour, _now.minute) < (15, 30):
+            print(f"⚠⚠ 장중 실행 (KST {_now:%H:%M}) — 당일 봉 미완성. 당일신호·손절선·진입가는 "
+                  f"15:30 마감 후 달라질 수 있습니다. 장부 기록은 마감 후 재실행 값으로.")
+    except Exception:
+        pass
     s = pd.read_csv(sp, dtype={"code": str}); v = pd.read_csv(vp)
     s["code"] = s["code"].str.zfill(6)
     v["code"] = v["sym"].astype(str).str.split(".").str[0].str.zfill(6)
