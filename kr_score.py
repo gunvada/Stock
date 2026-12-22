@@ -131,16 +131,12 @@ def main():
                    "last_candle"]],
                 on="code", how="inner")
     m = m[m["verdict"].isin(["✅✅ PRIME", "✅ PASS"])].copy()
-    # 당일신호 게이트: 상승 캔들 신호가 '폭증 당일' 봉에서 떠야 한다.
-    # 5일 룩백으로 잡힌 옛 신호를 폭증일에 갖다 붙이면 끝물(위꼬리 유성형)을 사게 된다.
-    # 장부 26건 역산: 당일신호 有 평균 +22.3% / 無 -13.5% (단, 표본 작고 넥사 의존).
+    # 당일신호: 상승 캔들 신호가 '폭증 당일' 봉에 떴는지. ★ 표시만, 필터/점수 아님 ★
+    # 2026-11-25 에 하드 게이트로 도입(당시 26건 역산 +22.3% vs -13.5%) 했으나
+    # 2026-12-22 재검증: 승자(≥+30%) 5종 중 당일신호 Y 40% vs 나머지 38% → 분리력 0.
+    # 게이트가 아리바이오랩(+110%)·루닛(+72%)·형지엘리트(+31%)를 탈락시켰음. 게이트 해제.
     m["same_day"] = m["last_candle"].astype(str).apply(
         lambda t: any(x.strip() in cp.BULLISH_LABELS for x in t.split(",")))
-    dropped = m[~m["same_day"]]
-    m = m[m["same_day"]].copy()
-    if not dropped.empty:
-        print(f"[게이트] 당일신호 없음 → 제외 {len(dropped)}종: "
-              + ", ".join(dropped.sort_values("ratio", ascending=False)["name"].head(8)))
     m = m.sort_values("ratio", ascending=False).head(TOP_N)
 
     print(f"[평가] 후보 {len(m)}종 점수 산출 (손절·리스크 계산 위해 일봉 조회)...")
@@ -162,6 +158,7 @@ def main():
             "위치": A, "신호": B, "폭증": C, "리스크": D, "모멘텀": E,
             "진입": entry, "손절": stop, "위험%": round(risk, 1),
             "폭증배": r["ratio"], "당일%": r["day_chg_%"], "베이스": r["base"],
+            "당일신호": "Y" if r["same_day"] else "N",
         })
     if not rows:
         print("  유효 후보 없음."); return
@@ -174,7 +171,7 @@ def main():
     print(f"  국장 픽 평가점수  (기준일 {stamp})   총점=0.30위치+0.25신호+0.20폭증+0.15리스크+0.10모멘텀")
     print("=" * 100)
     cols = ["순위", "종목", "시장", "총점", "등급", "위치", "신호", "폭증", "리스크", "모멘텀",
-            "진입", "손절", "위험%", "폭증배", "당일%"]
+            "진입", "손절", "위험%", "폭증배", "당일%", "당일신호"]
     with pd.option_context("display.width", 260, "display.unicode.east_asian_width", True):
         print(res[cols].to_string(index=False))
     print("-" * 100)

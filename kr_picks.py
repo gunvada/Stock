@@ -86,9 +86,9 @@ def main():
     # PRIME 우선, 없으면 PASS. 폭증배율 순. 상한가(+30% 근처)는 추격위험 표시.
     order = {"✅✅ PRIME": 0, "✅ PASS": 1}
     m = m[m["verdict"].isin(order)].copy()
-    # 당일신호 게이트 (kr_score 와 동일 기준): 폭증 당일 봉에 상승 캔들이 떠야 후보.
-    m = m[m["last_candle"].astype(str).apply(
-        lambda t: any(x.strip() in cp.BULLISH_LABELS for x in t.split(",")))].copy()
+    # 당일신호: 표시 전용 (2026-12-22 재검증에서 분리력 0 → 게이트 해제. 근거는 kr_score 주석).
+    m["same_day"] = m["last_candle"].astype(str).apply(
+        lambda t: any(x.strip() in cp.BULLISH_LABELS for x in t.split(",")))
     m["_o"] = m["verdict"].map(order)
     m = m.sort_values(["_o", "ratio"], ascending=[True, False]).head(TOP_N)
 
@@ -104,6 +104,11 @@ def main():
             "폭증": r["ratio"], "당일%": r["day_chg_%"],
             "진입기준가": entry, "손절라인": stop, "위험%": round(risk, 1),
             "신호": r["signals"], "베이스위치%": r["pos_in_base_%"],
+            "당일신호": "Y" if r["same_day"] else "N",
+            # 절반익절 참고가. 26건 역산: 전량익절은 평균을 깎지만(+12.5→+5%, 대박을 자름)
+            # +30~40% 에서 절반만 익절하면 평균 +9~10% / 승률 31→42~46% / 중앙 -6→≈0.
+            # 강제 아님 — 수익 극대화(보유) vs 안정(절반익절) 중 본인 선택용 수치.
+            "익절참고(+30/+40)": f"{entry * 1.3:,.0f}/{entry * 1.4:,.0f}",
             "상한가추격": "⚠상한가" if r["day_chg_%"] >= 29 else "",
         })
     if not rows:
@@ -116,7 +121,8 @@ def main():
     print("\n" + "=" * 92)
     print(f"  추천 후보 + 손절라인  (기준일 {stamp})   ※ 망원경 역할 — 매수 신호 아님")
     print("=" * 92)
-    cols = ["종목", "시장", "판정", "폭증", "당일%", "진입기준가", "손절라인", "위험%", "신호", "상한가추격"]
+    cols = ["종목", "시장", "판정", "폭증", "당일%", "진입기준가", "손절라인", "위험%",
+            "익절참고(+30/+40)", "신호", "당일신호", "상한가추격"]
     with pd.option_context("display.width", 240, "display.unicode.east_asian_width", True):
         print(res[cols].to_string(index=False))
     print("-" * 92)
