@@ -168,7 +168,10 @@ def main():
     done = set()
     old = pd.DataFrame()
     if os.path.exists(LEDGER):
-        old = pd.read_csv(LEDGER)
+        try:
+            old = pd.read_csv(LEDGER)
+        except pd.errors.EmptyDataError:
+            old = pd.DataFrame()
         if "date" in old.columns:
             done = set(old["date"].astype(str))
 
@@ -180,7 +183,10 @@ def main():
             continue
         if date in done or date >= today:
             continue
-        picks = pd.read_csv(path)
+        try:
+            picks = pd.read_csv(path)
+        except pd.errors.EmptyDataError:
+            continue
         if picks.empty:
             continue
 
