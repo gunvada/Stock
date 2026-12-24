@@ -1,0 +1,7 @@
+﻿ticker,pass,n_signals,trend,recent_signals,last_candle
+CPHI,True,3,하락,"작은몸통양꼬리양봉@D-3, 위꼬리양봉@D-0, 꼬리군@D-1",위꼬리양봉
+KIDZ,True,2,하락,"작은몸통양꼬리양봉@D-3, 작은몸통양꼬리양봉@D-1",-
+JUNS,True,1,하락,위꼬리양봉@D-0,위꼬리양봉
+HIHO,True,1,하락,작은몸통양꼬리양봉@D-0,작은몸통양꼬리양봉
+LGHL,True,1,하락,꼬리군@D-1,도지
+CSBR,False,0,횡보,-,-
